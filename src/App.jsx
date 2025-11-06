@@ -1,89 +1,85 @@
-import { useState } from 'react';
-import SearchBar from './components/SearchBar';
-import ImageList from './components/ImageList';
-import unsplash from "./api";
-import './App.css';
+import { useState } from "react"
+import BookCreate from "./components/BookCreate"
+import BookList from "./components/BookList"
+import BookSearch from "./components/BookSearch"
 
 function App() {
-    const [images, setImages] = useState([]);
-    const [favorites, setFavorites] = useState([]); // Массив избранного
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+  const [books, setBooks] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
 
-    const handleSubmit = async (term) => {
-        if (!term.trim()) return;
-        
-        setLoading(true);
-        setError('');
-        setImages([]);
-        
-        try {
-            const response = await unsplash.get('/search/photos', {
-                params: { 
-                    query: term,
-                    per_page: 20
-                }
-            });
-            setImages(response.data.results);
-        } catch (err) {
-            console.error('Search error:', err);
-            setError('Ошибка при поиске изображений');
-        } finally {
-            setLoading(false);
-        }
-    };
+  const createBook = (title) => {
+    const updatedBooks = [
+      ...books, 
+      { 
+        id: Math.round(Math.random() * 9999), 
+        title,
+        likes: 0
+      }
+    ];
+    setBooks(updatedBooks);
+  };
 
-    const clearResults = () => {
-        setImages([]);
-        setError('');
-    };
+  const editBookById = (id, newTitle) => {
+    const updatedBooks = books.map((book) => {
+      if (book.id === id) {
+        return { ...book, title: newTitle };
+      }
+      return book;
+    });
+    setBooks(updatedBooks);
+  };
 
-    // Функция добавления в избранное
-    const addToFavorites = (image) => {
-        // Проверяем, нет ли уже этой картинки в избранном
-        if (!favorites.find(fav => fav.id === image.id)) {
-            setFavorites([...favorites, image]);
-        }
-    };
+  const deleteBookById = (id) => {
+    const updatedBooks = books.filter((book) => {
+      return book.id !== id;
+    });
+    setBooks(updatedBooks);
+  };
 
-    // Функция удаления из избранного
-    const removeFromFavorites = (imageId) => {
-        setFavorites(favorites.filter(fav => fav.id !== imageId));
-    };
+  const handleLike = (id) => {
+    const updatedBooks = books.map((book) => {
+      if (book.id === id) {
+        return { ...book, likes: book.likes + 1 };
+      }
+      return book;
+    });
+    setBooks(updatedBooks);
+  };
 
-    return (
-        <div className="app">
-            <h1>Поиск изображений Unsplash</h1>
-            <SearchBar onSubmit={handleSubmit} onClear={clearResults} />
-            
-            {loading && <div className="loading">🔍 Поиск изображений...</div>}
-            {error && <div className="error">❌ {error}</div>}
-            
-            {!loading && images.length > 0 && (
-                <>
-                    <h2>Найдено изображений: {images.length}</h2>
-                    <ImageList 
-                        images={images} 
-                        onAddToFavorites={addToFavorites}
-                        showFavoriteButton={true}
-                    />
-                </>
-            )}
-            
-            {/* Блок с избранными изображениями */}
-            {favorites.length > 0 && (
-                <div className="favorites-section">
-                    <h2>⭐ Избранное ({favorites.length})</h2>
-                    <ImageList 
-                        images={favorites} 
-                        onRemoveFromFavorites={removeFromFavorites}
-                        showFavoriteButton={false}
-                        isFavoritesList={true}
-                    />
-                </div>
-            )}
-        </div>
-    );
+  const clearLibrary = () => {
+    setBooks([]);
+  };
+
+  // Функция для обработки поиска
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+  };
+
+  // Фильтрация книг по поисковому запросу (не меняем оригинальный массив)
+  const filteredBooks = books.filter((book) => 
+    book.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="app">
+      <h1>Список книг</h1>
+      
+      <BookSearch onSearch={handleSearch} />
+      
+      <button className="button clear-button" onClick={clearLibrary}>
+        Очистить библиотеку
+      </button>
+      
+      <BookList 
+        books={filteredBooks}  // Используем отфильтрованные книги
+        onEdit={editBookById} 
+        onDelete={deleteBookById}
+        onLike={handleLike}
+      />
+      
+      <BookCreate onCreate={createBook} />
+    </div>
+  );
 }
 
-export default App;
+export default App
