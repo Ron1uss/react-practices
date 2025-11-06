@@ -1,46 +1,47 @@
-import { useEffect } from "react";
-import useBooksContext from "./hooks/useBooksContext";
-import { useTheme } from "./context/theme";
-import BookCreate from "./components/BookCreate";
-import BookList from "./components/BookList";
+import { createBrowserRouter, RouterProvider } from "react-router";
+import Root from "./pages/Root";
+import HomePage from "./pages/home/HomoePage";
+import SearchPage from "./pages/search/SearchPage";
+import DetailsPage from "./pages/details/DetailsPage";
+import AboutPage from "./pages/AboutPage";
+import NotFoundPage from "./pages/NoteFoundPage";
+import { searchLoader } from "./pages/search/searchLoader";
+import { detailsLoader } from "./pages/details/detailsLoader";
+import { homeLoader } from "./pages/home/homeLoader";
+import { IoPaperPlane } from "react-icons/io5";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Root />,
+    errorElement: <NotFoundPage/>,
+    children: [
+      {
+        index: true, 
+        element: <HomePage />,
+        loader: homeLoader
+
+      },
+      {
+        path: "/search", element: <SearchPage />, 
+        loader: searchLoader
+      },
+      {
+        path: "/packages/:name", 
+        element: <DetailsPage />,
+        loader: detailsLoader
+      },
+      {
+        path: "about",
+        element: <AboutPage />,
+      },
+    ]
+  }
+])
 
 function App() {
-  const { fetchBooks } = useBooksContext();
-  const { toggleTheme, colors, isDarkMode } = useTheme();
-  
-  useEffect(() => {
-    fetchBooks();
-  }, [fetchBooks]);
-  
-  return (
-    <div className="app" style={{ 
-        background: colors.background, 
-        color: colors.text,
-        minHeight: '100vh',
-        padding: '20px'
-    }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h1>Список книг</h1>
-        <button 
-          className="button" 
-          onClick={toggleTheme}
-          style={{
-            background: isDarkMode ? '#555' : '#007bff',
-            color: 'white',
-            border: 'none',
-            padding: '10px 15px',
-            borderRadius: '5px',
-            cursor: 'pointer'
-          }}
-        >
-          {isDarkMode ? '☀️ Светлая тема' : '🌙 Тёмная тема'}
-        </button>
-      </div>
-      
-      <BookList />
-      <BookCreate />
-    </div>
-  );
+
+  return <RouterProvider router={router}/>
 }
 
-export default App;
+export default App
