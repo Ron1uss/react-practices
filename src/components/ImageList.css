@@ -1,0 +1,62 @@
+.image-list {
+    columns: 6 200px;
+    column-gap: 10px;
+}
+
+.image-item {
+    position: relative;
+    width: 100%;
+    margin-bottom: 10px;
+    break-inside: avoid;
+}
+
+.image-item img {
+    width: 100%;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+}
+
+.image-item img:hover {
+    transform: scale(1.02);
+}
+
+.favorite-btn {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.3s ease;
+    opacity: 0.9;
+}
+
+.favorite-btn:hover {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+.add-favorite {
+    background: rgba(255, 255, 255, 0.95);
+    color: #e74c3c;
+    border: 1px solid #e74c3c;
+}
+
+.add-favorite:hover {
+    background: #e74c3c;
+    color: white;
+}
+
+.remove-favorite {
+    background: rgba(255, 255, 255, 0.95);
+    color: #7f8c8d;
+    border: 1px solid #7f8c8d;
+}
+
+.remove-favorite:hover {
+    background: #e74c3c;
+    color: white;
+    border-color: #e74c3c;
+}
